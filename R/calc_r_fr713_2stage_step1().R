@@ -16,6 +16,7 @@
 #' @param activity_unit Numeric: Either 1 or 2. Indicates the unit of activity counts. 1
 #'   refers to count in persons (ATY1), and 2 indicates count refers to groups
 #'   of anglers (e.g. boat, ice-hut; ATY2). Defaults to 2.
+#' @export()
 
 calc_r_fr713_2stage_step1 <- function(clf, fn121, fn024, fn026, fn028,
                                 pf = "N", activity_unit = 2 ) {
