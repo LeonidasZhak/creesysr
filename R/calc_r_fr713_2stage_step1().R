@@ -66,9 +66,6 @@ R_FR713_Daily <- left_join(clf, fn121 , by=c("SAMA", "PRJ_CD", "STRATUM")) %>%
     ITVCNT_hi=sum(ifelse(is.na(ITVTM0), 0, 1)),
     ATYCNT_hi=first(ATYCNT),
     CHKCNT_hi = sum(CHKCNT),
-    PF_hi = pf,#if (pf == "N") { 1 }  # If check counts were not done, PF=1 (always summer creels PF=1)
-    #   else { ATYCNT_hi / CHKCNT_hi
-    # },
     ANGLERS_hi=sum(ANGLERS_hik, na.rm=TRUE),
     PERSONS_hi=sum(PERSONS_hik, na.rm=TRUE),
     RODS_hi=sum(RODS_hik, na.rm=TRUE),
@@ -81,7 +78,7 @@ R_FR713_Daily <- left_join(clf, fn121 , by=c("SAMA", "PRJ_CD", "STRATUM")) %>%
     rods.mean = RODS_hi/ITVCNT_hi,
     CIF_NN = dplyr::n(),
     #proportion of fishing activity
-    PF_hi = ifelse(CHKFLAG == "1", ifelse(CHKCNT > 0, ITVCNT/CHKCNT, NA), 1),
+    PF_hi = 1, #ifelse(CHKFLAG == "1", ifelse(CHKCNT > 0, ITVCNT/CHKCNT, NA), 1),
     # Activity unit choice
     ATY2_hi = if (activity_unit == 2) {
       # Activity counted by group (boat, hut, etc.)
