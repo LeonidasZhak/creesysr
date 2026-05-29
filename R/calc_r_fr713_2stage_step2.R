@@ -8,7 +8,7 @@
 #' @param fn026 A data frame: subspace definitions.
 #' @param fn028 A data frame: mode definitions.
 #' @param stratdays A data frame: STRATDAYS table from \code{get_exceptdays_stratdays()}.
-#' @export()
+#' @export
 
 
 

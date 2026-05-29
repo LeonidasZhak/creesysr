@@ -6,7 +6,7 @@
 #' @param fn026 A data frame: subspace definitions.
 #' @param fn028 A data frame: mode definitions.
 #' @param R_FR713_Stratum A data frame: R_FR713_Stratum table from \code{calc_r_fr713_2stage_step2()}.
-#' @export()
+#' @export
 
 
 calc_r_fr713_2stage_step3 <- function(fn026, fn028, r_fr713_stratum) {
