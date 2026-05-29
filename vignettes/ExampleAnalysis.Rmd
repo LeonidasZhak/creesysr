@@ -1,0 +1,327 @@
+---
+title: "Example Analysis"
+author: "Mikayla Ford"
+date: "2026-05-28"
+output: html_document
+---
+
+# Overview
+
+This code was written by Victoria Danco, but adapted by Mikayla Ford to align with GLIS "Great Lakes Sport Creel Template 2" (v3.2) database formatting and to add additional comments for streamlined analytical understanding. It is intended to replace the previous CREESYS 4.2/4.1 to improve transparency and reproducibility of OMNR creel calculations. Currently, this package is specific to **roving creel** surveys (anglers are intercepted while fishing) with **Two-Stage Estimations**, where counts and interviews are conducted on the same day. In the future it will be expanded to **access creels** and **One-Stage Estimations** (counts and interviews on different days). While each creel tends to have its own sampling nuance, this package is meant for creels which follow "typical" sampling procedure; however the code it contains may be a useful resource for analysis of creel surveys that are not typical. 
+
+For understanding CREESYS creel calculations and the original Fishnet 2.0 printouts, see "Lester2021_Notes on Creel Survey Calculation in Creesys and Fishnet". --> can add as document in package ?
+
+Use the following subscripts to interpret formulas & field names: 
+
+  ---- h is stratum
+  
+  ---- i is sample day (SAMA)
+  
+  ---- j is the line on the log form 
+  
+  ---- k is the interview
+  
+  
+The general workflow is similar for both angler activity (FR713) and species-specific (FR714) 2-stage estimates: 
+
+1) Daily Estimates: calculate daily means of variable per SAMA (and per SPC if applicable)
+2) Stratum Estimates: average daily estimates across each stratum by multiplying daily means by the number of respective days per stratum. 
+3) Project Estimates: summation of stratum estimates across entire project (PRJ_CD) / any grouping variable
+
+This document will showcase how the package can be used to calculate angler effort and activity ("FR713" in Fishnet), as well as overall and targeted species-specific effort, catch, and harvest rates ("FR714").  
+
+
+# Example Run-Through
+
+## Prep Workspace
+
+Prepare working environment by loading required libraries & importing data from GLIS. Importing from GLIS is not required, however this code assumes that data being passed through follows GLIS database naming conventions.
+
+```{r setup, include=FALSE}
+
+#load required libraries
+library(dplyr)
+library(hms)
+library(lubridate)
+library(glfishr)
+
+#libraries for viewing tables
+library(stringr)
+library(flextable)
+
+#create object of project code 
+current_prj_code <- "LOA_SC25_TC2"
+
+#load in creel data tables directly from GLIS
+FN012 <- get_SC012(list(prj_cd = current_prj_code)) 
+FN022 <- get_SC022(list(prj_cd = current_prj_code)) 
+FN023 <- get_SC023(list(prj_cd = current_prj_code)) 
+FN024 <- get_SC024(list(prj_cd = current_prj_code)) 
+FN025 <- get_SC025(list(prj_cd = current_prj_code)) 
+FN026 <- get_SC026_Subspace(list(prj_cd = current_prj_code)) 
+FN028 <- get_SC028(list(prj_cd = current_prj_code))
+
+FN111 <- get_SC111(list(prj_cd = current_prj_code)) 
+FN112 <- get_SC112(list(prj_cd = current_prj_code)) 
+FN121 <- get_SC121(list(prj_cd = current_prj_code)) 
+FN123 <- get_SC123(list(prj_cd = current_prj_code)) 
+FN125 <- get_SC125(list(prj_cd = current_prj_code)) 
+
+```
+
+
+## Prep FN tables
+
+These functions ensure that columns types and names are aligned to original Fishnet naming conventions. It also creates the Creel Log Form (CLF), and calculates the total # of days within each stratum {get_exceptdays_stratdays()}, considering exception days. These functions are required for the next calculations to proceed.
+
+```{r}
+#prepare FN024
+FN024_prep <- prep_fn024(fn024 = FN024)
+
+#prepare FN026
+FN026_prep <- prep_fn026(fn026 = FN026)
+
+#prepare FN111
+FN111_prep <- prep_fn111(fn111 = FN111)
+
+#prepare FN121
+FN121_prep <- prep_fn121(fn121 = FN121)
+
+#prepare FN121
+FN125_prep <- prep_fn125(fn121 = FN121_prep, fn125 = FN125)
+
+#Create the CLF
+CLF <- prep_CLF(fn111 = FN111_prep, fn112 = FN112, fn028 = FN028)
+
+#prepare FN028
+#must be done after clf is created, as is a required argument (but only really because it needs a year column... perhaps this could be an argument in the function rather than dependency on CLF)
+FN028_prep <- prep_fn028(fn028 = FN028, clf = CLF)
+
+#calculate the total number of possible sampling days per stratum, adjusting for exception days (FN025; e.g. holidays treated as weekends)
+exceptdays_stratdays <- get_exceptdays_stratdays(fn022 = FN022, fn023 = FN023, fn025 = FN025)
+
+#save startum days output as an object for FR713 & FR714 calculations
+STRATDAYS <- exceptdays_stratdays$STRATDAYS
+
+```
+
+
+## Calculate Angler Effort & Activity (FR713)
+
+This function requires all the prepared dataframes from above - an error will occur if non-prepped data is passed through the function. It also requires a unit of activity counts (1 = individual, 2 = group; i.e. whether counts were of parties or individuals), and an indication of whether a proportion of fishing activity ("Y" = yes, "N" = no) was collected. It is not necessary to use the "clf = " etc, however the order of the objects passed through the function will impact whether it runs properly.
+
+Metrics produced from {calc_r_fr713_2stage()} include: estimated (EFFPE/EFFAE/EFFRE) and observed (EFFAO/EFFRO/EFFPO) effort in party/angler/rod hours, estimated (ATY2) and observed (ATYCNT) activity count, estimated # of trips (TRIPNE), variance / standard error / relative standard error (RSE) for each effort type, and value summaries across multiple scales (i.e. daily, stratum, project-wide, subspace, daytype). 
+
+```{r}
+# Calculate FR713 using prepared/created tables and stratum calculation from above step
+# For LOA_SC25_TC2 (a fall tributary creel), activity unit = 1 (individuals were interviewed), and no proportion of fishing activity was determined (pf = "N"). 
+FR713_results <- calc_r_fr713_2stage(clf = CLF, fn121 = FN121_prep, fn024 = FN024_prep, fn026 = FN026_prep, fn028 = FN028_prep, stratdays = STRATDAYS, pf = "N", activity_unit = 1)
+
+#save each output as separate objects for FR714 calculation
+R_FR713_ProjPartlake <- FR713_results$R_FR713_ProjPartlake # project-wide sum
+R_FR713_ProjSubspace <- FR713_results$R_FR713_ProjSubspace # subspace sums
+R_FR713_ProjDayType <- FR713_results$R_FR713_ProjDayType   # daytype (AM/PM) by subspace sums
+R_FR713_Daily <- FR713_results$R_FR713_Daily               # daily sums
+R_FR713_Stratum <- FR713_results$R_FR713_Stratum           # stratum sums
+ATY2_Var <- FR713_results$ATY2_Var                         # activity variance & 
+
+```
+
+
+## Calculate Species-Specific Effort, Catch, & Harvest (FR714)
+
+Metrics produced from {calc_r_fr714_2stage()} are species-specific and include: observed (CATNO) and estimated (CATNE) catch, targeted catch (CATNE1) estimates, estimated % of catch from targeted effort (CATNE1_PC), observed (HVSNO) and estimated (HVSNE) harvest, % of catch harvested (HVSCAT_PC), targeted effort (EFFRE1, EFFAE1, EFFPE1) in rod, angler, and party hrs, and % of total effort that is targeted (EFFRE1_PC).
+
+More crucially, this function also produces catch & harvest rate estimates (CUE/HUE): observed (CUENAO) and estimated (CUENAE) catch per unit effort (rod-hours), targeted catch rate (CUENAE1), and estimated harvest per unit effort (HUENAE).
+
+```{r}
+# Calculate FR714 using outputs from FR713
+FR714_results <- calc_r_fr714_2stage(clf = CLF, fn121 = FN121_prep, fn123 = FN123, fn012 = FN012, r_fr713_daily = R_FR713_Daily, r_fr713_stratum = R_FR713_Stratum, r_fr713_projpartlake = R_FR713_ProjPartlake)
+
+#save output as object
+R_FR714_ProjPart <- FR714_results$R_FR714_ProjPart # project-wide sum
+```
+
+
+## View Results for `r current_prj_code`
+
+### Project-Wide Totals (FR713)
+
+```{r, include = F}
+# TOTALS TABLE FR_713 
+  RFR713_estimates <- R_FR713_ProjPartlake %>% 
+  dplyr::select(
+    PRJ_CD,
+    #SPACE,
+    # Estimated Effort----------------------------------0
+    EFFRE, 
+    EFFRE_SE_percent, 
+    # Estimated Activity -------------------------------
+    ATY2,    #  --- Party 
+    ATY2_SE_percent,    # --- % RSE party 
+    TRIPNE,    # --- Number of trips 
+    
+    # Details-------------------------------------------
+    ATY_NN, 
+    ITVCNT, #---------Interview Forms
+    EFFRO,  #---------Observed rod-hours 
+    ANGLERS_MN, #-----Anglers per party 
+    RODS_MN
+  ) 
+  
+  RFR713_estimates <- RFR713_estimates %>% 
+    dplyr::select(-PRJ_CD) %>% 
+    dplyr::mutate(EFFRE=round(EFFRE, 0), 
+           EFFRE_SE_percent=round(EFFRE_SE_percent, 1), 
+           ATY2=round(ATY2, 2), 
+           ATY2_SE_percent=round(ATY2_SE_percent, 2), 
+           TRIPNE=round(TRIPNE, 0), 
+           EFFRO=round(EFFRO, 1), 
+           ANGLERS_MN=round(ANGLERS_MN, 2), 
+           RODS_MN=round(RODS_MN, 2)
+    )
+  
+  FR713.table <- flextable::flextable(RFR713_estimates) %>% 
+    flextable::fontsize(size = 8, part = "all") %>%
+    flextable::font(fontname = "Raleway", part = "all") %>% 
+    flextable::autofit()%>% 
+    flextable::set_table_properties(layout = "autofit", align = "left")  
+  
+  
+  
+  FR713.table<-flextable::set_header_labels(
+    FR713.table,
+    EFFRE = "Effort (rod-hr)",  
+    EFFRE_SE_percent = "Standard error (%)", 
+    ATY2="Party (n)",
+    ATY2_SE_percent="Standard error (%)",
+    TRIPNE= "Trips (n)",
+    ATY_NN= "Counts (n)", 
+    ITVCNT= "Interviews (n)",
+    EFFRO= "Observed rd-hrs",
+    ANGLERS_MN= "Mean anglers per party",
+    RODS_MN= "Mean rods per angler")
+```
+
+
+```{r}
+#view
+  FR713.table
+```
+
+
+### Targeted Effort & Catch Totals (FR714)
+
+```{r, include = F}
+#Targeted effort & catch estimates by species
+R_FR714e <- R_FR714_ProjPart %>% 
+  dplyr::filter(!is.na(SPC)) %>%
+  dplyr::filter(EFFRE1>1) %>%
+  dplyr::filter(EFFRE1_PC>=1) %>% 
+  dplyr::left_join(., FN012[,c("SPC", "SPC_NMCO")], by=c("SPC")) %>%
+  dplyr::mutate(SPC_NM=str_to_sentence(SPC_NMCO)) %>% 
+  dplyr::select(
+    SPC_NM, 
+    EFFRE1, 
+    EFFRE1_95,
+    EFFRE1_SE_Percent, 
+    EFFRE1_PC, 
+    CATNO, 
+    CATNE, 
+    CATNE_95,
+    CATNE_SE_Percent, 
+    CATNE1_PC,
+    #CUENAO,
+    #CUENAO1, 
+    CUENAE, 
+    CUENAE1
+  )%>%
+  dplyr::mutate(across(where(is.numeric), ~ round(.x, 4))) %>%  
+  dplyr::arrange(desc(EFFRE1_PC))
+
+
+FR714.table <- flextable::flextable(R_FR714e) %>% 
+  flextable::fontsize(size = 8, part = "all") %>%
+  flextable::font(fontname = "Raleway", part = "all") %>% 
+  flextable::autofit()%>% 
+  flextable::set_table_properties(layout = "autofit", align = "left") %>% 
+  flextable::align( j = 2:9, align = "right", part = "body")
+
+
+
+FR714.table <- flextable::set_header_labels(FR714.table,
+  SPC_NM = "Species",
+  EFFRE1 = "Targeted \n effort \n (rod-hr)",  
+  EFFRE1_95= "\u00b1 95% CI \n targeted effort",
+  EFFRE1_SE_Percent =  "standard error (%)",
+  EFFRE1_PC="Targeted \n effort \n (%)",
+  #HVSNE= "Harvest (n)",
+  #HVSNE_SE_Percent=  "Standard error (%)", 
+  CATNO="Obs. catch (n)",
+  CATNE="Est. catch (n)",
+  CATNE_95= "\u00b1 95% CI \n estimated catch",
+  CATNE_SE_Percent= "Standard error (%)",
+  CATNE1_PC= "Targeted \n catch \n (%)",
+  #HVSCAT_PC=  "% Kept",
+  #CUENAO=  "Obs. CUE all anglers",
+  #CUENAO1= "Obs, CUE targeted",
+  CUENAE=    "Est. CUE \n all anglers",
+  CUENAE1=    "Est. CUE \n targeted"
+)
+```
+
+
+```{r}
+#view
+FR714.table
+```
+
+
+### Harvest Totals (FR714)
+
+```{r, include = F}
+# Harvest estimates by species
+# join with mean weights and calculated harvest (kg)
+
+R_FR714h <- R_FR714_ProjPart %>%
+  left_join(., FN012[,c("SPC", "SPC_NMCO")], by=c("SPC")) %>% 
+  filter(!is.na(SPC)) %>% 
+  mutate(SPC_NM=str_to_sentence(SPC_NMCO)) %>% 
+  dplyr::select(SPC_NM,
+                HVSNO,
+                HVSNE, 
+                HVSNE_95,
+                HUENAE,
+                HVSNE_SE_Percent, 
+                HVSCAT_PC) %>%
+  arrange(desc(HVSNE)) %>% 
+  mutate(across(where(is.numeric), ~ round(.x, 4))) %>%
+  filter(HVSNE>1)
+
+
+FR714h.table <- flextable(R_FR714h) %>% 
+  fontsize(size = 8, part = "all") %>%
+  font(fontname = "Raleway", part = "all") %>% 
+  autofit()%>% 
+  set_table_properties(layout = "autofit", align = "left") %>% 
+  align( j = 4, align = "right", part = "body")  
+
+
+FR714h.table<-set_header_labels(
+  FR714h.table,
+  SPC_NM = "Species",
+  HVSNO = "Obs. Harvest (n)",
+  HVSNE = "Est. harvest (n)",
+  HVSNE_95 = "\u00b1 95% CI \n estimated harvest",
+  HUENAE = "Est. HUE \n all anglers",
+  HVSNE_SE_Percent=  "Standard error (%)", 
+  HVSCAT_PC=  "Kept (%)"
+)
+```
+
+
+```{r}
+#view
+FR714h.table
+```
+
