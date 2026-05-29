@@ -6,9 +6,6 @@
 \usage{
 make_FR712(fn022 = FN022, fn023 = FN023, fn025 = FN025)
 }
-\arguments{
-\item{fn025}{}
-}
 \value{
 FR712 table
 }
