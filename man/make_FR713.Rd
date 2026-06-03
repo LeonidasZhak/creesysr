@@ -6,9 +6,6 @@
 \usage{
 make_FR713(fn022, fn023, fn024, fn025, fn026, fn028, fn111, fn112, fn121)
 }
-\arguments{
-\item{fn121}{}
-}
 \value{
 FR713-like table
 }
