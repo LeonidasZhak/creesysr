@@ -1,9 +1,96 @@
 # Contributing
-1. [Understanding the basic function structure](/CONTRIBUTING.md#intro)
-2. [Using Issues and new branches](/CONTRIBUTING.md#issues)
-3. [Versioning Process](/CONTRIBUTING.md#versioning)
+1. [Branch Protection and Pull Requests](/CONTRIBUTING.md#BranchProtection)
+2. [Pull Requests](/CONTRIBUTING.md#PullRequestWorkflow)
+3. [Understanding the basic function structure](/CONTRIBUTING.md#PackageStructure)
+4. [Using Issues and new branches](/CONTRIBUTING.md#issues)
+5. [Versioning Process](/CONTRIBUTING.md#versioning)
 
-# Intro
+# Branch Protection
+
+To maintain code quality and ensure stable development of the creesysr package, we use GitHub branch protection rules and a pull request (PR)–based workflow.
+
+## Protected Branches
+
+The following branches are protected:
+
+- main → stable, release-ready code  
+- development → active integration branch  
+
+### What this means:
+- ❌ You cannot push directly to these branches  
+- ✅ All changes must go through a Pull Request (PR)  
+- ✅ All PRs require at least one review and approval before merging  
+
+---
+
+# Pull Request Workflow
+
+All contributors must follow this workflow:
+
+### 1. Create a new branch from development
+
+git checkout development  
+git pull  
+git checkout -b feature/short-description  
+
+### 2. Make your changes
+- Write or modify functions  
+- Commit changes with clear messages  
+
+### 3. Push your branch and open a PR
+
+- Push to GitHub  
+- Open a Pull Request targeting: development  
+
+---
+
+## 👀 Pull Request Requirements
+
+Every PR should
+- Be reviewed and approved by at least one team member  
+- Have all conversations/comments resolved before merging  
+- Include a clear description of:
+  - what was added or changed  
+  - why the change is needed  
+  - (if applicable) example usage  
+
+---
+
+## Code Review Expectations
+
+Note: We are not expecting perfect code—this is a collaborative learning process. Reviews should be constructive and supportive and largely intended to ensure that changes made to the package do not prevent the package from successfully building (and eventually causing tests to fail).
+
+---
+
+## Merging to main
+
+- Only maintainers should merge development → main  
+- This should occur when:
+  - changes are stable  
+  - basic functionality has been verified  
+
+---
+
+## Why This Matters
+
+These rules help us:
+
+- Prevent accidental breaking changes  
+- Maintain a stable version of the package  
+- Encourage collaboration and knowledge sharing  
+- Build consistent, maintainable code over time  
+
+---
+
+## ✅ Summary
+
+Action: Direct push to main or development → ❌ No  
+Action: Create feature branches → ✅ Yes  
+Action: Open Pull Requests → ✅ Required  
+Action: Review & approval before merge → ✅ Required  
+
+---
+
 ## Package Strucure
 Within a package structure, functions live within the `R/` directory. Each function also a has corresponding `*.md` file that resides in the `man/` directory. The `*.md` files are the help files that appear when `?myfunction` is called or when previewed in RStudio.
 
