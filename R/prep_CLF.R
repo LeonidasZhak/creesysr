@@ -57,8 +57,6 @@ prep_CLF <- function(fn111, fn112, fn028) {
 
 
   print("The CLF table has been created successfully.")
-  print("The FN028 table has successfully been prepped.")
-
 
   #Return the dataset
   return(CLF)
