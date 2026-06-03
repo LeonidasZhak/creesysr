@@ -1,12 +1,11 @@
 # Contributing
-1. [Branch Protection and Pull Requests](/CONTRIBUTING.md#branchprotection)
-2. [Pull Requests](/CONTRIBUTING.md#pullrequestworkflow)
-3. [Understanding the basic function structure](/CONTRIBUTING.md#packagestructure)
+1. [Branch Protection and Pull Requests](/CONTRIBUTING.md#protection)
+2. [Pull Requests](/CONTRIBUTING.md#workflow)
+3. [Understanding the basic function structure](/CONTRIBUTING.md#structure)
 4. [Using Issues and new branches](/CONTRIBUTING.md#issues)
 5. [Versioning Process](/CONTRIBUTING.md#versioning)
 
-# Branch Protection
-
+# Protection
 To maintain code quality and ensure stable development of the creesysr package, we use GitHub branch protection rules and a pull request (PR)–based workflow.
 
 ## Protected Branches
@@ -23,7 +22,7 @@ The following branches are protected:
 
 ---
 
-# Pull Request Workflow
+# Workflow
 
 All contributors must follow this workflow:
 
@@ -91,7 +90,7 @@ Action: Review & approval before merge → ✅ Required
 
 ---
 
-## Package Strucure
+## Strucure
 Within a package structure, functions live within the `R/` directory. Each function also a has corresponding `*.md` file that resides in the `man/` directory. The `*.md` files are the help files that appear when `?myfunction` is called or when previewed in RStudio.
 
 ```
