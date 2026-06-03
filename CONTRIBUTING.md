@@ -1,7 +1,7 @@
 # Contributing
-1. [Branch Protection and Pull Requests](/CONTRIBUTING.md#BranchProtection)
-2. [Pull Requests](/CONTRIBUTING.md#PullRequestWorkflow)
-3. [Understanding the basic function structure](/CONTRIBUTING.md#PackageStructure)
+1. [Branch Protection and Pull Requests](/CONTRIBUTING.md#branchprotection)
+2. [Pull Requests](/CONTRIBUTING.md#pullrequestworkflow)
+3. [Understanding the basic function structure](/CONTRIBUTING.md#packagestructure)
 4. [Using Issues and new branches](/CONTRIBUTING.md#issues)
 5. [Versioning Process](/CONTRIBUTING.md#versioning)
 
