@@ -90,7 +90,7 @@ Action: Review & approval before merge → ✅ Required
 
 ---
 
-## Strucure
+# Strucure
 Within a package structure, functions live within the `R/` directory. Each function also a has corresponding `*.md` file that resides in the `man/` directory. The `*.md` files are the help files that appear when `?myfunction` is called or when previewed in RStudio.
 
 ```
