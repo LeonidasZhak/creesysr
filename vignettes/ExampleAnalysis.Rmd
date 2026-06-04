@@ -2,7 +2,11 @@
 title: "Example Analysis"
 author: "Mikayla Ford"
 date: "2026-05-28"
-output: html_document
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CreesysOverview}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
 
 # Overview
@@ -38,12 +42,13 @@ This document will showcase how the package can be used to calculate angler effo
 Prepare working environment by loading required libraries & importing data from GLIS. Importing from GLIS is not required, however this code assumes that data being passed through follows GLIS database naming conventions.
 
 ```{r setup, include=FALSE}
-
+knitr::opts_chunk$set(eval = FALSE)
 #load required libraries
 library(dplyr)
 library(hms)
 library(lubridate)
 library(glfishr)
+library(creesysr)
 
 #libraries for viewing tables
 library(stringr)
