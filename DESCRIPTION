@@ -14,7 +14,7 @@ Authors@R: c(
     person("Sarah", "Beech", , "sarah.beech1@ontario.ca", role = "aut"),
     person("Arthur", "Bonsall", , "arthur.bonsall@ontario.ca", role = "aut")
   )
-RoxygenNote: 7.3.2
+RoxygenNote: 8.0.0
 Suggests: 
     knitr,
     rmarkdown,
@@ -24,5 +24,10 @@ Config/testthat/edition: 3
 Depends: 
     R (>= 2.10)
 Imports: 
-    magrittr
-
+    dplyr,
+    hms,
+    lubridate,
+    magrittr,
+    purrr,
+    tidyr
+Config/roxygen2/version: 8.0.0
